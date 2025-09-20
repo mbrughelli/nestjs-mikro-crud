@@ -1,0 +1,54 @@
+import { Module } from '@nestjs/common';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { EntityCrudModule } from 'nestjs-mikro-crud';
+import config from './mikro-orm.config';{{#if enableSwagger}}
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';{{/if}}{{#if (eq mode 'multi-tenant')}}
+import { ClsModule } from 'nestjs-cls';{{/if}}{{#if enableAuth}}
+import { CaslAbilityFactory } from './auth/casl-ability.factory';{{/if}}
+
+@Module({
+  imports: [
+    MikroOrmModule.forRoot(config),{{#if (eq mode 'multi-tenant')}}
+    ClsModule.forRoot({
+      global: true,
+      middleware: {
+        mount: true,
+        generateId: true,
+      },
+    }),{{/if}}
+    EntityCrudModule.forRoot({
+      mode: '{{mode}}',
+      routePrefix: '{{routePrefix}}',{{#if (eq mode 'multi-tenant')}}
+      tenantConfig: {
+        tenantField: 'tenant',
+        tenantIdResolver: 'cls',
+        tenantEntity: 'Tenant',
+        tenantContextKey: 'tenantId',
+      },{{/if}}{{#if enableAuth}}
+      authorization: {
+        provider: CaslAbilityFactory,
+        protectedEntities: ['User'],
+      },{{/if}}
+      features: {
+        {{#each features}}
+        {{this}}: true,
+        {{/each}}
+      },{{#if enableSwagger}}
+      swagger: {
+        enabled: true,
+        title: '{{projectName}} API',
+        description: 'Generated CRUD API',
+        version: '1.0',
+      },{{/if}}
+      // Override services for specific entities
+      overrides: {
+        // Example: 'User': CustomUserService,
+      },
+    }),
+  ],
+  controllers: [],
+  providers: [{{#if enableAuth}}
+    CaslAbilityFactory,{{/if}}
+  ],
+})
+export class AppModule {}

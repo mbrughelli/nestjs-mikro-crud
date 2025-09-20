@@ -1,0 +1,17 @@
+import { Entity, Property } from '@mikro-orm/core';
+import { {{entityBaseClass}} } from 'nestjs-mikro-crud';
+
+@Entity()
+export class User extends {{entityBaseClass}} {
+  @Property()
+  name!: string;
+
+  @Property({ unique: true })
+  email!: string;
+
+  @Property({ default: true })
+  isActive: boolean = true;
+
+  @Property({ nullable: true })
+  lastLoginAt?: Date;
+}

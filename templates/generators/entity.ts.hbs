@@ -1,0 +1,18 @@
+import { Entity, Property{{#if tableName}}, Table{{/if}} } from '@mikro-orm/core';
+import { {{baseClass}} } from 'nestjs-mikro-crud';
+
+/**
+ * {{description}}
+ */
+{{#if tableName}}
+@Entity({ tableName: '{{tableName}}' })
+{{else}}
+@Entity()
+{{/if}}
+export class {{entityName}} extends {{baseClass}} {
+  {{#each fields}}
+  @Property({{#if (eq type 'string')}}{{#if (eq name 'email')}}{ unique: true }{{/if}}{{/if}}{{#if (eq type 'boolean')}}{ default: false }{{/if}}{{#if (eq type 'number')}}{ default: 0 }{{/if}})
+  {{name}}{{#unless required}}?{{/unless}}: {{#if (eq type 'string')}}string{{/if}}{{#if (eq type 'boolean')}}boolean{{/if}}{{#if (eq type 'number')}}number{{/if}}{{#unless required}} | undefined{{/unless}};
+
+  {{/each}}
+}

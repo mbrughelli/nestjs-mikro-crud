@@ -1,0 +1,17 @@
+import { Entity, Property } from '@mikro-orm/core';
+import { CoreEntity } from 'nestjs-mikro-crud';
+
+@Entity()
+export class Tenant extends CoreEntity {
+  @Property()
+  name!: string;
+
+  @Property({ nullable: true })
+  domain?: string;
+
+  @Property({ default: true })
+  isActive: boolean = true;
+
+  @Property({ nullable: true })
+  settings?: Record<string, any>;
+}
